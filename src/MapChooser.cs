@@ -217,6 +217,23 @@ public sealed class MapChooser : BasePlugin
 
     private HookResult OnRoundStart(EventRoundStart @event)
     {
+        // MapStartTime is normally set by warmup_end / round_announce_match_start, but a map can
+        // start without either event firing (no warmup, or the engine reloading the map after
+        // mp_timelimit). It then stays 0, CheckAutomatedVoteCore bails out on every tick, no
+        // end-of-map vote ever runs, and the engine keeps reloading the same map. Round start is
+        // a gameplay event, so GlobalVars is safe to read here: start the clock if nothing did.
+        if (_state.MapStartTime <= 0 && !_state.WarmupRunning)
+        {
+            try
+            {
+                _state.MapStartTime = Core.Engine is { } e ? e.GlobalVars.CurrentTime : 0;
+            }
+            catch
+            {
+                _state.MapStartTime = 0;
+            }
+        }
+
         CheckAutomatedVote();
         return HookResult.Continue;
     }
