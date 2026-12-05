@@ -25,6 +25,7 @@ public class EndOfMapVoteManager
     private readonly Dictionary<int, string> _playerVotes = new();
     private List<string> _mapsInVote = new();
     private bool _voteActive = false;
+    private bool _roundStartedDuringVote = false;
     private bool _changeImmediately = false;
     private DateTime _voteEndTime;
     private readonly HashSet<int> _playersReceivedMenu = new();
@@ -41,6 +42,8 @@ public class EndOfMapVoteManager
 
     /// <summary>The hub a closable ballot opens under; assigned after construction, since the hub's Vote entry needs this manager.</summary>
     public MapChooserMenus? Menus { get; set; }
+
+    public ArenaDuelCheck? DuelCheck { get; set; }
 
     public bool IsVoteActive => _voteActive;
 
@@ -145,6 +148,7 @@ public class EndOfMapVoteManager
 
         _isRtvVote = isRtv;
         _voteActive = true;
+        _roundStartedDuringVote = false;
         _changeImmediately = changeImmediately;
         _state.EofVoteHappening = true;
         _votes.Clear();
@@ -276,6 +280,7 @@ public class EndOfMapVoteManager
 
         _isRtvVote = false;
         _voteActive = true;
+        _roundStartedDuringVote = false;
         _changeImmediately = changeImmediately;
         _state.EofVoteHappening = true;
         _votes.Clear();
@@ -312,6 +317,12 @@ public class EndOfMapVoteManager
         _core.Scheduler.DelayBySeconds(1, () => RunVoteTimer(sessionId));
     }
 
+    /// <summary>A new round ends the duel hold for the running vote; the next refresh opens the held ballots.</summary>
+    public void OnRoundStart()
+    {
+        if (_voteActive) _roundStartedDuringVote = true;
+    }
+
     private void RefreshVoteMenu(bool forceOpen = false)
     {
         if (!_voteActive) return;
@@ -333,6 +344,10 @@ public class EndOfMapVoteManager
 
             // Voters are not rebuilt each second: that reset the cursor of a menu reopened with !revote.
             if (_playerVotes.ContainsKey(player.Slot))
+                continue;
+
+            // The hold only delays the first showing, and no longer than the next round start.
+            if (_config.HoldVoteMenuDuringDuel && !_roundStartedDuringVote && !hasEofMenuOpen && DuelCheck?.IsDueling(player) == true)
                 continue;
 
             if (forceOpen || !_playersReceivedMenu.Contains(player.Slot))
