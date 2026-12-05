@@ -235,7 +235,7 @@ Keys directly under `MapChooser`.
 | `AllowSpectatorsToVote` | `false` | Let spectators vote, nominate and use `!rtv`, `!votemap` and `!ext`. They then count in every share |
 | `AnnounceVotes` | `true` | Announce each `!rtv`, `!votemap` and ballot, with counts. `false` = only the voter hears of their ballot |
 | `DisableVoteMenuExit` | `false` | Ballot with no close key. It closes once the player votes |
-| `HoldVoteMenuDuringDuel` | `false` | Needs [K4-Arenas](https://github.com/K4ryuu/K4-Arenas-SwiftlyS2). A player in a live duel gets the ballot when the duel ends or the next round starts, whichever is first. It stays until they vote or close it, and is not reopened after that. Set both `VoteDuration`s longer than the arena round time, or a long duel can miss the vote |
+| `HoldVoteMenuDuringDuel` | `false` | Needs [K4-Arenas](https://github.com/K4ryuu/K4-Arenas-SwiftlyS2). A player in a live duel gets the ballot when the duel ends or the next round starts, whichever is first. It stays until they vote or close it, and is not reopened after that. Set both `VoteDuration`s longer than the arena round time, or a long duel can miss the vote. With `DisableVoteMenuExit` also on, a ballot opening at a round start cannot be closed without voting |
 | `DetailedLogging` | `false` | Log map-change decisions to the console |
 | `SetNextMapPermission` | `"admin.changemap"` | Permission for `!setnextmap` and **Set next map** |
 | `MapsVotePermission` | `"admin.mapsvote"` | Permission for `!mapsvote` and **Start a vote** |

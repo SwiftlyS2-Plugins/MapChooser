@@ -64,6 +64,7 @@
         },
         "AllowSpectatorsToVote": false,
         "DisableVoteMenuExit": false,
+        "HoldVoteMenuDuringDuel": false,
         "DetailedLogging": false,
         "SetNextMapPermission": "admin.changemap",
         "MapsVotePermission": "admin.mapsvote"

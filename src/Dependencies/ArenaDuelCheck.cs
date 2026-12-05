@@ -19,8 +19,6 @@ public sealed class ArenaDuelCheck
 
     public ArenaDuelCheck(ILogger logger) => _logger = logger;
 
-    public bool IsAvailable => _api is not null;
-
     public void Bind(IInterfaceManager interfaceManager)
     {
         _api = null;
