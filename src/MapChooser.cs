@@ -34,6 +34,7 @@ public sealed class MapChooser : BasePlugin
     private EndOfMapVoteManager _eofManager = null!;
     private ExtendManager _extendManager = null!;
     private MapChooserMenus _menus = null!;
+    private ArenaDuelCheck? _duelCheck;
 
     private MapCycleManager _cycleManager = null!;
 
@@ -72,6 +73,14 @@ public sealed class MapChooser : BasePlugin
         interfaceManager.AddSharedInterface<IMapChooserApi, MapChooserApi>(IMapChooserApi.InterfaceKey, _api);
     }
 
+    // SwiftlyS2 calls this after every plugin has registered, and again on each plugin load and unload.
+    public override void UseSharedInterface(IInterfaceManager interfaceManager)
+    {
+        _duelCheck ??= new ArenaDuelCheck(Core.Logger);
+        _duelCheck.Bind(interfaceManager);
+        if (_eofManager is not null) _eofManager.DuelCheck = _duelCheck;
+    }
+
     public override void Load(bool hotReload)
     {
         Core.Configuration
@@ -100,6 +109,7 @@ public sealed class MapChooser : BasePlugin
         _eofManager = new EndOfMapVoteManager(Core, _state, _rtvVoteManager, _mapLister, _mapCooldown, _changeMapManager, _extendManager, _config);
         _menus = new MapChooserMenus(Core, _config, _eofManager);
         _eofManager.Menus = _menus;
+        _eofManager.DuelCheck = _duelCheck;
 
         var mapsFilePath = Core.Configuration.GetConfigPath("maps.jsonc");
         _cycleManager = new MapCycleManager(Core, _state, _mapLister, _changeMapManager, _config, mapsFilePath);
@@ -234,6 +244,8 @@ public sealed class MapChooser : BasePlugin
             }
         }
 
+        // Before the automated check: a vote that starts with this round is still held.
+        _eofManager.OnRoundStart();
         CheckAutomatedVote();
         return HookResult.Continue;
     }
