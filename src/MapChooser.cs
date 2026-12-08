@@ -176,6 +176,8 @@ public sealed class MapChooser : BasePlugin
         if (string.IsNullOrEmpty(@event.MapName)) return;
 
         _eofManager?.ResetVote();
+        // Not in ResetVote: the match start also resets votes, just after the first round has begun.
+        _eofManager?.OnRoundEnd();
         _state.MapChangeScheduled = false;
         _state.EofVoteHappening = false;
         _state.NextMap = null;
@@ -234,6 +236,8 @@ public sealed class MapChooser : BasePlugin
             }
         }
 
+        // Before the automated check, so a vote starting with this round is held.
+        _eofManager.OnRoundStart();
         CheckAutomatedVote();
         return HookResult.Continue;
     }
@@ -332,6 +336,9 @@ public sealed class MapChooser : BasePlugin
     private HookResult OnRoundEnd(EventRoundEnd @event)
     {
         _state.RoundsPlayed++;
+
+        // Before the automated check, so a vote starting as the round ends reaches everyone.
+        _eofManager.OnRoundEnd();
 
         if (_config.DetailedLogging)
             Core.Logger.LogInformation(

@@ -235,6 +235,7 @@ Keys directly under `MapChooser`.
 | `AllowSpectatorsToVote` | `false` | Let spectators vote, nominate and use `!rtv`, `!votemap` and `!ext`. They then count in every share |
 | `AnnounceVotes` | `true` | Announce each `!rtv`, `!votemap` and ballot, with counts. `false` = only the voter hears of their ballot |
 | `DisableVoteMenuExit` | `false` | Ballot with no close key. It closes once the player votes |
+| `HoldVoteMenuWhileAlive` | `false` | A living player does not get the ballot during a round, only once they die or the round ends. Set both `VoteDuration`s longer than a round. With `DisableVoteMenuExit` also on, a ballot opened mid-round cannot be closed without voting |
 | `DetailedLogging` | `false` | Log map-change decisions to the console |
 | `SetNextMapPermission` | `"admin.changemap"` | Permission for `!setnextmap` and **Set next map** |
 | `MapsVotePermission` | `"admin.mapsvote"` | Permission for `!mapsvote` and **Start a vote** |

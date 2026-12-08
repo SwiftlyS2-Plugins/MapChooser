@@ -25,6 +25,7 @@ public class EndOfMapVoteManager
     private readonly Dictionary<int, string> _playerVotes = new();
     private List<string> _mapsInVote = new();
     private bool _voteActive = false;
+    private bool _roundInProgress = false;
     private bool _changeImmediately = false;
     private DateTime _voteEndTime;
     private readonly HashSet<int> _playersReceivedMenu = new();
@@ -312,6 +313,10 @@ public class EndOfMapVoteManager
         _core.Scheduler.DelayBySeconds(1, () => RunVoteTimer(sessionId));
     }
 
+    public void OnRoundStart() => _roundInProgress = true;
+
+    public void OnRoundEnd() => _roundInProgress = false;
+
     private void RefreshVoteMenu(bool forceOpen = false)
     {
         if (!_voteActive) return;
@@ -335,12 +340,18 @@ public class EndOfMapVoteManager
             if (_playerVotes.ContainsKey(player.Slot))
                 continue;
 
+            if (_config.HoldVoteMenuWhileAlive && _roundInProgress && !hasEofMenuOpen && IsAlive(player))
+                continue;
+
             if (forceOpen || !_playersReceivedMenu.Contains(player.Slot))
             {
                 OpenVoteMenu(player);
             }
         }
     }
+
+    // Not IPlayer.IsAlive: it throws for a player with no pawn yet, which would stop the vote timer.
+    private static bool IsAlive(IPlayer player) => player.PlayerPawn?.Health > 0;
 
     /// <summary>The ballot for one player, not yet open; null when no vote is running or they may not vote.</summary>
     public IMenu? BuildBallot(IPlayer player)
